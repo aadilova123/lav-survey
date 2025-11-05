@@ -11,5 +11,8 @@
     "research"
   ],
   "author": "",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "vercel": "^48.8.2"
+  }
 }
