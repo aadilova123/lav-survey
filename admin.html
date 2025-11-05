@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - LAV Survey Results</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .admin-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .login-screen {
+            text-align: center;
+        }
+
+        .login-screen h1 {
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .password-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            margin: 20px 0;
+            font-family: inherit;
+        }
+
+        .password-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .admin-panel {
+            display: none;
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        .results-table {
+            width: 100%;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        .error-message {
+            color: #ef4444;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Login Screen -->
+        <div id="login-screen" class="login-screen">
+            <h1>🔐 Admin Access</h1>
+            <p>Enter admin password to access survey results</p>
+            <input type="password" id="admin-password" class="password-input" placeholder="Enter admin password" />
+            <div class="error-message" id="error-message">Incorrect password. Please try again.</div>
+            <button onclick="checkPassword()" class="btn-primary">Login</button>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="admin-panel" class="admin-panel">
+            <h1>📊 Survey Results Dashboard</h1>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-sessions">0</div>
+                    <div class="stat-label">Total Sessions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="total-ratings">0</div>
+                    <div class="stat-label">Total Ratings</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="unique-images">0</div>
+                    <div class="stat-label">Unique Images</div>
+                </div>
+            </div>
+
+            <div style="margin: 30px 0;">
+                <button onclick="downloadAllResults()" class="btn-primary" style="margin-right: 10px;">
+                    📥 Download All Results (CSV)
+                </button>
+                <button onclick="downloadJSON()" class="btn-secondary">
+                    📄 Download JSON
+                </button>
+                <button onclick="clearAllResults()" class="btn-secondary" style="margin-left: 10px; background: #ef4444; color: white; border-color: #ef4444;">
+                    🗑️ Clear All Data
+                </button>
+            </div>
+
+            <h2 style="margin-top: 40px;">Recent Results Preview</h2>
+            <div class="results-table">
+                <div id="results-preview">
+                    <p style="text-align: center; color: var(--text-secondary); padding: 40px;">
+                        No results available yet.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Admin password - CHANGE THIS to your secure password
+        const ADMIN_PASSWORD = 'admin123'; // ⚠️ Change this in production!
+
+        // Check password on Enter key
+        document.getElementById('admin-password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        function checkPassword() {
+            const password = document.getElementById('admin-password').value;
+            const errorMsg = document.getElementById('error-message');
+            
+            if (password === ADMIN_PASSWORD) {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('admin-panel').classList.add('active');
+                loadResults();
+            } else {
+                errorMsg.classList.add('show');
+                document.getElementById('admin-password').value = '';
+                setTimeout(() => {
+                    errorMsg.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        function loadResults() {
+            const allResults = JSON.parse(localStorage.getItem('surveyResults') || '[]');
+            
+            // Update stats
+            document.getElementById('total-sessions').textContent = allResults.length;
+            
+            let totalRatings = 0;
+            const uniqueImages = new Set();
+            
+            allResults.forEach(result => {
+                totalRatings += result.ratings.length;
+                result.ratings.forEach(rating => {
+                    uniqueImages.add(rating.imageId);
+                });
+            });
+            
+            document.getElementById('total-ratings').textContent = totalRatings;
+            document.getElementById('unique-images').textContent = uniqueImages.size;
+            
+            // Show preview (last 10 sessions)
+            if (allResults.length === 0) {
+                document.getElementById('results-preview').innerHTML = 
+                    '<p style="text-align: center; color: var(--text-secondary); padding: 40px;">No results available yet.</p>';
+                return;
+            }
+            
+            let previewHTML = '<table><thead><tr><th>Session ID</th><th>Timestamp</th><th>Participant Info</th><th>Ratings</th></tr></thead><tbody>';
+            
+            allResults.slice(-10).reverse().forEach(result => {
+                const participantInfo = result.participantInfo || {};
+                previewHTML += `
+                    <tr>
+                        <td>${result.sessionId.substring(0, 20)}...</td>
+                        <td>${new Date(result.timestamp).toLocaleString()}</td>
+                        <td>${participantInfo.ageGroup || 'N/A'}, ${participantInfo.gender || 'N/A'}</td>
+                        <td>${result.ratings.length} ratings</td>
+                    </tr>
+                `;
+            });
+            
+            previewHTML += '</tbody></table>';
+            document.getElementById('results-preview').innerHTML = previewHTML;
+        }
+
+        function downloadAllResults() {
+            const allResults = JSON.parse(localStorage.getItem('surveyResults') || '[]');
+            
+            if (allResults.length === 0) {
+                alert('No results to download.');
+                return;
+            }
+            
+            // Convert to CSV with participant info, emotion, and aesthetic rating
+            let csv = 'Session ID,Timestamp,Duration (ms),Age Group,Gender,Art Experience,Takes Photos,Image ID,Image Name,Emotion,Aesthetic Rating\n';
+            
+            allResults.forEach(result => {
+                const participantInfo = result.participantInfo || {};
+                result.ratings.forEach(rating => {
+                    csv += `${result.sessionId},${result.timestamp},${result.duration},"${participantInfo.ageGroup || ''}","${participantInfo.gender || ''}","${participantInfo.artExperience || ''}","${participantInfo.takesPhotos || ''}",${rating.imageId},"${rating.imageName}","${rating.emotion || ''}",${rating.aestheticRating || ''}\n`;
+                });
+            });
+            
+            // Download file
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `lav_survey_results_${Date.now()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        function downloadJSON() {
+            const allResults = JSON.parse(localStorage.getItem('surveyResults') || '[]');
+            
+            if (allResults.length === 0) {
+                alert('No results to download.');
+                return;
+            }
+            
+            const json = JSON.stringify(allResults, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `lav_survey_results_${Date.now()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        function clearAllResults() {
+            if (confirm('⚠️ Are you sure you want to delete ALL survey results? This cannot be undone.')) {
+                localStorage.removeItem('surveyResults');
+                alert('All results have been cleared.');
+                loadResults();
+            }
+        }
+    </script>
+</body>
+</html>

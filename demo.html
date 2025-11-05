@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aesthetic Image Rating Survey - Demo</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="screen active">
+            <h1>🎨 Aesthetic Rating Survey</h1>
+            <p>This is a demo with sample images to show you how your survey will look.</p>
+            <p>You will see <span id="num-images-count">3</span> sample images.</p>
+            <button onclick="startSurvey()" class="btn-primary">Start Demo</button>
+            <p style="margin-top: 30px; color: #64748b; font-size: 0.9rem;">
+                📝 <strong>Note:</strong> This is just a demo. Once you add your Google Drive API key to <code>script.js</code>, your actual images will load automatically!
+            </p>
+        </div>
+
+        <!-- Survey Screen -->
+        <div id="survey-screen" class="screen hidden">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+                <span class="progress-text">Image <span id="current-image">1</span> of <span id="total-images">3</span></span>
+            </div>
+
+            <div class="image-container">
+                <img id="current-image-display" src="" alt="Survey Image" />
+                <div class="image-loading">Loading image...</div>
+            </div>
+
+            <div class="rating-section">
+                <h3>Rate this image:</h3>
+                <div class="rating-buttons">
+                    <button class="rating-btn" onclick="selectRating(1)" data-rating="1">
+                        <span class="rating-emoji">😞</span>
+                        <span class="rating-label">Dislike</span>
+                    </button>
+                    <button class="rating-btn" onclick="selectRating(2)" data-rating="2">
+                        <span class="rating-emoji">😕</span>
+                        <span class="rating-label">Somewhat Dislike</span>
+                    </button>
+                    <button class="rating-btn" onclick="selectRating(3)" data-rating="3">
+                        <span class="rating-emoji">😐</span>
+                        <span class="rating-label">Neutral</span>
+                    </button>
+                    <button class="rating-btn" onclick="selectRating(4)" data-rating="4">
+                        <span class="rating-emoji">🙂</span>
+                        <span class="rating-label">Like</span>
+                    </button>
+                    <button class="rating-btn" onclick="selectRating(5)" data-rating="5">
+                        <span class="rating-emoji">😍</span>
+                        <span class="rating-label">Strongly Like</span>
+                    </button>
+                </div>
+                <button id="next-btn" onclick="nextImage()" class="btn-primary" disabled>Next Image →</button>
+            </div>
+        </div>
+
+        <!-- Completion Screen -->
+        <div id="completion-screen" class="screen hidden">
+            <div class="completion-animation">✅</div>
+            <h1>Demo Complete!</h1>
+            <p>This is how your survey will look and work.</p>
+            <p style="color: #64748b;">Your actual survey will show random images from your Google Drive.</p>
+            <button onclick="downloadResults()" class="btn-secondary">Download Demo Results</button>
+            <button onclick="resetSurvey()" class="btn-primary">Try Demo Again</button>
+            <div style="margin-top: 30px; padding: 20px; background: #f8fafc; border-radius: 12px; max-width: 500px;">
+                <h3 style="margin-top: 0;">Next Steps:</h3>
+                <ol style="text-align: left;">
+                    <li>Add your Google Drive API key to <code>script.js</code></li>
+                    <li>Open <code>index.html</code> to use the real survey</li>
+                    <li>Deploy to GitHub Pages or Netlify</li>
+                    <li>Share with participants!</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Demo configuration with sample images
+        const DEMO_IMAGES = [
+            {
+                id: 'demo_1',
+                name: 'Sample Image 1',
+                url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800'
+            },
+            {
+                id: 'demo_2',
+                name: 'Sample Image 2',
+                url: 'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=800'
+            },
+            {
+                id: 'demo_3',
+                name: 'Sample Image 3',
+                url: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800'
+            }
+        ];
+
+        // Survey state
+        let surveyState = {
+            images: DEMO_IMAGES,
+            currentIndex: 0,
+            ratings: [],
+            startTime: null,
+            sessionId: generateSessionId()
+        };
+
+        function generateSessionId() {
+            return `demo-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+        }
+
+        function startSurvey() {
+            surveyState.startTime = Date.now();
+            surveyState.currentIndex = 0;
+            surveyState.ratings = [];
+            
+            document.getElementById('welcome-screen').classList.remove('active');
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('survey-screen').classList.remove('hidden');
+            document.getElementById('survey-screen').classList.add('active');
+            
+            displayCurrentImage();
+        }
+
+        function displayCurrentImage() {
+            const currentImage = surveyState.images[surveyState.currentIndex];
+            const imgElement = document.getElementById('current-image-display');
+            
+            document.querySelectorAll('.rating-btn').forEach(btn => btn.classList.remove('selected'));
+            document.getElementById('next-btn').disabled = true;
+            
+            imgElement.src = currentImage.url;
+            
+            const progress = ((surveyState.currentIndex + 1) / surveyState.images.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+            document.getElementById('current-image').textContent = surveyState.currentIndex + 1;
+            document.getElementById('total-images').textContent = surveyState.images.length;
+        }
+
+        function selectRating(rating) {
+            document.querySelectorAll('.rating-btn').forEach(btn => btn.classList.remove('selected'));
+            document.querySelector(`[data-rating="${rating}"]`).classList.add('selected');
+            
+            surveyState.ratings[surveyState.currentIndex] = {
+                imageId: surveyState.images[surveyState.currentIndex].id,
+                imageName: surveyState.images[surveyState.currentIndex].name,
+                rating: rating,
+                timestamp: Date.now()
+            };
+            
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function nextImage() {
+            if (surveyState.ratings[surveyState.currentIndex] === undefined) {
+                alert('Please select a rating before continuing.');
+                return;
+            }
+            
+            surveyState.currentIndex++;
+            
+            if (surveyState.currentIndex < surveyState.images.length) {
+                displayCurrentImage();
+            } else {
+                completeSurvey();
+            }
+        }
+
+        function completeSurvey() {
+            const endTime = Date.now();
+            const duration = endTime - surveyState.startTime;
+            
+            const results = {
+                sessionId: surveyState.sessionId,
+                timestamp: new Date().toISOString(),
+                duration: duration,
+                numImages: surveyState.images.length,
+                ratings: surveyState.ratings
+            };
+            
+            const allResults = JSON.parse(localStorage.getItem('demoResults') || '[]');
+            allResults.push(results);
+            localStorage.setItem('demoResults', JSON.stringify(allResults));
+            
+            document.getElementById('survey-screen').classList.remove('active');
+            document.getElementById('survey-screen').classList.add('hidden');
+            document.getElementById('completion-screen').classList.remove('hidden');
+            document.getElementById('completion-screen').classList.add('active');
+        }
+
+        function downloadResults() {
+            const allResults = JSON.parse(localStorage.getItem('demoResults') || '[]');
+            
+            let csv = 'Session ID,Timestamp,Duration (ms),Image ID,Image Name,Rating\n';
+            
+            allResults.forEach(result => {
+                result.ratings.forEach(rating => {
+                    csv += `${result.sessionId},${result.timestamp},${result.duration},${rating.imageId},"${rating.imageName}",${rating.rating}\n`;
+                });
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `demo_results_${Date.now()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        function resetSurvey() {
+            surveyState.sessionId = generateSessionId();
+            surveyState.currentIndex = 0;
+            surveyState.ratings = [];
+            
+            document.getElementById('completion-screen').classList.remove('active');
+            document.getElementById('completion-screen').classList.add('hidden');
+            document.getElementById('welcome-screen').classList.remove('hidden');
+            document.getElementById('welcome-screen').classList.add('active');
+        }
+    </script>
+</body>
+</html>
+

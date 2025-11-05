@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAV Survey: Human Evaluation of Aesthetics and Emotion</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="screen active">
+            <h1>Lifestyle Aesthetic Visual (LAV) Survey</h1>
+            <h2 style="font-size: 1.2rem; font-weight: normal; color: var(--text-secondary); margin-bottom: 30px;">
+                Human Evaluation of Aesthetics and Emotion
+            </h2>
+            
+            <div style="text-align: left; max-width: 700px; margin: 0 auto 30px; padding: 20px; background: #f8fafc; border-radius: 12px; line-height: 1.8;">
+                <p style="margin-bottom: 15px;"><strong>Thank you for participating in this study!</strong></p>
+                <p style="margin-bottom: 15px;">
+                    You will see several lifestyle photographs. Please rate each image based on how aesthetic and emotionally appealing it feels to you.
+                </p>
+                <p style="margin-bottom: 15px;">
+                    There are no right or wrong answers — we are interested in your personal impression.
+                </p>
+                <p style="margin-bottom: 0; font-size: 0.9rem; color: var(--text-secondary);">
+                    All data are anonymous and used only for research in computational aesthetics and human perception.
+                </p>
+            </div>
+            
+            <p style="margin-bottom: 30px;">
+                You will see <span id="num-images-count" style="font-weight: bold; color: var(--primary-color);">10</span> random images.
+            </p>
+            
+            <button onclick="goToParticipantInfo()" class="btn-primary">Continue</button>
+        </div>
+
+        <!-- Participant Information Screen -->
+        <div id="participant-info-screen" class="screen hidden">
+            <h1>Participant Information</h1>
+            <p style="margin-bottom: 30px; color: var(--text-secondary);">
+                Please provide some basic information about yourself. All responses are anonymous.
+            </p>
+            
+            <form id="participant-form" class="participant-form">
+                <div class="form-group">
+                    <label for="age-group">Age group: <span class="required">*</span></label>
+                    <select id="age-group" name="age-group" required>
+                        <option value="">Select age group...</option>
+                        <option value="18-24">18–24</option>
+                        <option value="25-34">25–34</option>
+                        <option value="35-44">35–44</option>
+                        <option value="45+">45+</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="gender">Gender: <span class="required">*</span></label>
+                    <select id="gender" name="gender" required>
+                        <option value="">Select gender...</option>
+                        <option value="Female">Female</option>
+                        <option value="Male">Male</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="art-experience">Experience with art or photography: <span class="required">*</span></label>
+                    <select id="art-experience" name="art-experience" required>
+                        <option value="">Select experience level...</option>
+                        <option value="None">None</option>
+                        <option value="Beginner">Beginner</option>
+                        <option value="Intermediate">Intermediate</option>
+                        <option value="Expert">Expert</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Do you often take photos yourself? <span class="required">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="take-photos" value="Yes" required>
+                            <span>Yes</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="take-photos" value="No" required>
+                            <span>No</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="button" onclick="goBackToWelcome()" class="btn-secondary">Back</button>
+                    <button type="submit" class="btn-primary">Start Survey</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Survey Screen -->
+        <div id="survey-screen" class="screen hidden">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+                <span class="progress-text">Image <span id="current-image">1</span> of <span id="total-images">10</span></span>
+            </div>
+
+            <div class="image-container">
+                <img id="current-image-display" src="" alt="Survey Image" />
+                <div class="image-loading">Loading image...</div>
+            </div>
+
+            <div class="rating-section">
+                <h3>Please rate this image based on how aesthetic and emotionally appealing it feels to you</h3>
+                
+                <div class="rating-question">
+                    <h4>What emotion does this image evoke in you? <span class="required">*</span></h4>
+                    <div class="emotion-buttons">
+                        <button class="emotion-btn" onclick="selectEmotion('Happy')" data-emotion="Happy">
+                            <span class="emotion-emoji">😊</span>
+                            <span class="emotion-label">Happy</span>
+                        </button>
+                        <button class="emotion-btn" onclick="selectEmotion('Sad')" data-emotion="Sad">
+                            <span class="emotion-emoji">😢</span>
+                            <span class="emotion-label">Sad</span>
+                        </button>
+                        <button class="emotion-btn" onclick="selectEmotion('Calm')" data-emotion="Calm">
+                            <span class="emotion-emoji">😌</span>
+                            <span class="emotion-label">Calm</span>
+                        </button>
+                        <button class="emotion-btn" onclick="selectEmotion('Excited')" data-emotion="Excited">
+                            <span class="emotion-emoji">🤩</span>
+                            <span class="emotion-label">Excited</span>
+                        </button>
+                        <button class="emotion-btn" onclick="selectEmotion('Nostalgic')" data-emotion="Nostalgic">
+                            <span class="emotion-emoji">🥺</span>
+                            <span class="emotion-label">Nostalgic</span>
+                        </button>
+                        <button class="emotion-btn" onclick="selectEmotion('Inspired')" data-emotion="Inspired">
+                            <span class="emotion-emoji">✨</span>
+                            <span class="emotion-label">Inspired</span>
+                        </button>
+                        <button class="emotion-btn" onclick="selectEmotion('Peaceful')" data-emotion="Peaceful">
+                            <span class="emotion-emoji">🧘</span>
+                            <span class="emotion-label">Peaceful</span>
+                        </button>
+                        <button class="emotion-btn" onclick="selectEmotion('Energetic')" data-emotion="Energetic">
+                            <span class="emotion-emoji">⚡</span>
+                            <span class="emotion-label">Energetic</span>
+                        </button>
+                        <button class="emotion-btn" onclick="selectEmotion('Melancholic')" data-emotion="Melancholic">
+                            <span class="emotion-emoji">😔</span>
+                            <span class="emotion-label">Melancholic</span>
+                        </button>
+                        <button class="emotion-btn" onclick="selectEmotion('Neutral')" data-emotion="Neutral">
+                            <span class="emotion-emoji">😐</span>
+                            <span class="emotion-label">Neutral</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="rating-question" style="margin-top: 40px;">
+                    <h4>How aesthetic is this image? <span class="required">*</span></h4>
+                    <div class="aesthetic-rating">
+                        <button class="aesthetic-btn" onclick="selectAesthetic(1)" data-aesthetic="1">
+                            <span class="rating-emoji">😞</span>
+                            <span class="rating-label">Not Aesthetic</span>
+                        </button>
+                        <button class="aesthetic-btn" onclick="selectAesthetic(2)" data-aesthetic="2">
+                            <span class="rating-emoji">😕</span>
+                            <span class="rating-label">Somewhat</span>
+                        </button>
+                        <button class="aesthetic-btn" onclick="selectAesthetic(3)" data-aesthetic="3">
+                            <span class="rating-emoji">😐</span>
+                            <span class="rating-label">Moderate</span>
+                        </button>
+                        <button class="aesthetic-btn" onclick="selectAesthetic(4)" data-aesthetic="4">
+                            <span class="rating-emoji">🙂</span>
+                            <span class="rating-label">Aesthetic</span>
+                        </button>
+                        <button class="aesthetic-btn" onclick="selectAesthetic(5)" data-aesthetic="5">
+                            <span class="rating-emoji">😍</span>
+                            <span class="rating-label">Very Aesthetic</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <button id="next-btn" onclick="nextImage()" class="btn-primary" style="margin-top: 40px;" disabled>Next Image →</button>
+            </div>
+        </div>
+
+        <!-- Completion Screen -->
+        <div id="completion-screen" class="screen hidden">
+            <div class="completion-animation">✅</div>
+            <h1>Thank You!</h1>
+            <p>You've completed the Lifestyle Aesthetic Visual (LAV) Survey.</p>
+            <p>Your responses have been saved.</p>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 20px;">
+                Thank you for your participation in this research study.
+            </p>
+            <button onclick="resetSurvey()" class="btn-primary" style="margin-top: 30px;">Take Survey Again</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Drive API Key Setup</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .step {
+            background: #f8fafc;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #6366f1;
+        }
+        .step h3 {
+            margin-top: 0;
+            color: #6366f1;
+        }
+        code {
+            background: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        .code-block code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+        .btn {
+            background: #6366f1;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 10px 5px 10px 0;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            background: #4f46e5;
+        }
+        .warning {
+            background: #fef3c7;
+            border: 1px solid #fbbf24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .success {
+            background: #d1fae5;
+            border: 1px solid #10b981;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .api-key-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 1rem;
+            margin: 10px 0;
+        }
+        .api-key-input:focus {
+            outline: none;
+            border-color: #6366f1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔑 Google Drive API Key Setup</h1>
+        <p>Follow these steps to get your API key for the image survey.</p>
+        
+        <div class="step">
+            <h3>Step 1: Go to Google Cloud Console</h3>
+            <p>Click the button below to open Google Cloud Console in a new tab.</p>
+            <a href="https://console.cloud.google.com" target="_blank" class="btn">
+                Open Google Cloud Console →
+            </a>
+        </div>
+
+        <div class="step">
+            <h3>Step 2: Create or Select a Project</h3>
+            <p>At the top of the page, click the project dropdown:</p>
+            <div class="code-block">
+                <code>Select a project → New Project</code>
+            </div>
+            <p>Name it <code>Image Survey</code> and click <strong>Create</strong>.</p>
+        </div>
+
+        <div class="step">
+            <h3>Step 3: Enable Google Drive API</h3>
+            <ol>
+                <li>In the search bar at the top, type "Drive API"</li>
+                <li>Click on <strong>Google Drive API</strong></li>
+                <li>Click the <strong>Enable</strong> button</li>
+            </ol>
+            <p>Wait a few seconds for it to enable.</p>
+        </div>
+
+        <div class="step">
+            <h3>Step 4: Create API Key</h3>
+            <ol>
+                <li>Click on <strong>APIs & Services</strong> in the left menu</li>
+                <li>Click <strong>Credentials</strong></li>
+                <li>Click <strong>Create Credentials</strong> → <strong>API Key</strong></li>
+                <li>Copy your API key (it looks like: <code>AIza...xyz</code>)</li>
+            </ol>
+        </div>
+
+        <div class="step">
+            <h3>Step 5: Configure API Key Security</h3>
+            <p>Click on your newly created API key to configure it:</p>
+            <ol>
+                <li>Under <strong>API restrictions</strong>:
+                    <ul>
+                        <li>Select <strong>Restrict key</strong></li>
+                        <li>Check <strong>Google Drive API</strong></li>
+                        <li>Click <strong>Save</strong></li>
+                    </ul>
+                </li>
+                <li>Under <strong>Application restrictions</strong>:
+                    <ul>
+                        <li>Select <strong>HTTP referrers (web sites)</strong></li>
+                        <li>Add: <code>https://YOUR_DOMAIN.com/*</code></li>
+                        <li>For local testing: <code>http://localhost:8000/*</code></li>
+                        <li>Click <strong>Save</strong></li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <div class="step">
+            <h3>Step 6: Add API Key to Your Survey</h3>
+            <p>Paste your API key below:</p>
+            <input type="text" id="apiKey" class="api-key-input" placeholder="AIza...">
+            <button onclick="copyKey()" class="btn">Save to Clipboard</button>
+            <div class="warning" id="warning" style="display: none;">
+                ⚠️ Don't share your API key publicly!
+            </div>
+        </div>
+
+        <div class="step">
+            <h3>Step 7: Update script.js</h3>
+            <p>Open your <code>script.js</code> file and replace:</p>
+            <div class="code-block">
+                <code>DRIVE_API_KEY: 'YOUR_API_KEY_HERE',</code>
+            </div>
+            <p>with your actual API key.</p>
+        </div>
+
+        <div class="success">
+            <strong>✅ Done!</strong> Now test your survey:
+            <ul>
+                <li>Run: <code>python3 -m http.server 8000</code></li>
+                <li>Open: <code>http://localhost:8000</code></li>
+                <li>Start the survey!</li>
+            </ul>
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ Important:</strong>
+            <ul>
+                <li>Never commit your API key to GitHub</li>
+                <li>Restrict the API key to your domain</li>
+                <li>Monitor usage in Google Cloud Console</li>
+                <li>Rotate keys if compromised</li>
+            </ul>
+        </div>
+
+        <h3>Alternatives (No API Key Needed)</h3>
+        <p>Don't want to set up an API key? Use static image URLs instead:</p>
+        <ol>
+            <li>Get shareable links for all your images</li>
+            <li>Convert them to direct links using <code>generate_drive_links.py</code></li>
+            <li>Add them directly to <code>script.js</code></li>
+            <li>See <code>WEBSITE_SETUP.md</code> for details</li>
+        </ol>
+    </div>
+
+    <script>
+        function copyKey() {
+            const key = document.getElementById('apiKey').value;
+            if (key) {
+                navigator.clipboard.writeText(key);
+                alert('API key copied to clipboard! Now paste it into script.js');
+            } else {
+                alert('Please enter an API key first');
+            }
+        }
+
+        // Show warning if key is detected
+        document.getElementById('apiKey').addEventListener('input', function(e) {
+            const warning = document.getElementById('warning');
+            if (e.target.value.length > 20) {
+                warning.style.display = 'block';
+            } else {
+                warning.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,15 @@
+{
+  "name": "lav-survey",
+  "version": "1.0.0",
+  "description": "Lifestyle Aesthetic Visual Survey",
+  "scripts": {
+    "start": "python3 -m http.server 8000"
+  },
+  "keywords": [
+    "survey",
+    "aesthetic",
+    "research"
+  ],
+  "author": "",
+  "license": "MIT"
+}
